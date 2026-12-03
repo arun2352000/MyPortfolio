@@ -1,9 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Sun, Moon, Palette } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, Sun, Moon, Palette, BookOpen, ShieldCheck } from 'lucide-react';
 
 const Header = ({ theme, setTheme, accent, setAccent }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const isHomePage = location.pathname === '/';
 
   const navLinks = [
     { id: 'home', label: 'Home' },
@@ -11,13 +16,14 @@ const Header = ({ theme, setTheme, accent, setAccent }) => {
     { id: 'skills', label: 'Skills' },
     { id: 'projects', label: 'Projects' },
     { id: 'experience', label: 'Experience' },
-    { id: 'contact', label: 'Contact' }
+    { id: 'contact', label: 'Contact' },
   ];
 
   useEffect(() => {
+    if (!isHomePage) return;
+
     const handleScroll = () => {
       const scrollPosition = window.scrollY + 120;
-      
       for (const link of navLinks) {
         const el = document.getElementById(link.id);
         if (el) {
@@ -33,74 +39,128 @@ const Header = ({ theme, setTheme, accent, setAccent }) => {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isHomePage]);
 
-  const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
+  const handleSectionClick = (e, id) => {
+    e.preventDefault();
+    setIsOpen(false);
+    if (!isHomePage) {
+      navigate('/');
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
-  const handleAccentChange = (newAccent) => {
-    setAccent(newAccent);
+  const toggleTheme = () => {
+    setTheme(theme === 'dark' ? 'light' : 'dark');
   };
 
   return (
     <header className="glass-nav" style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, transition: 'all 0.3s ease' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '1200px', margin: '0 auto', padding: '16px 24px' }}>
         {/* Logo */}
-        <a href="#home" style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <Link to="/" style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
           <span style={{ color: 'var(--accent-color)' }}>&lt;</span>
           <span>AP</span>
           <span style={{ color: 'var(--accent-color)' }}> /&gt;</span>
-        </a>
+        </Link>
 
         {/* Desktop Nav */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: '32px' }} className="desktop-only">
-          <ul style={{ display: 'flex', listStyle: 'none', gap: '24px', margin: 0, padding: 0 }}>
-            {navLinks.map((link) => (
-              <li key={link.id}>
-                <a 
-                  href={`#${link.id}`} 
-                  style={{ 
-                    fontSize: '0.95rem', 
-                    fontWeight: 600, 
-                    color: activeSection === link.id ? 'var(--accent-color)' : 'var(--text-secondary)',
-                    position: 'relative',
-                    padding: '4px 0'
-                  }}
-                >
-                  {link.label}
-                  {activeSection === link.id && (
-                    <span style={{ 
-                      position: 'absolute', 
-                      bottom: 0, 
-                      left: 0, 
-                      right: 0, 
-                      height: '2px', 
-                      backgroundColor: 'var(--accent-color)',
-                      borderRadius: '2px'
-                    }} />
-                  )}
-                </a>
-              </li>
-            ))}
+        <nav style={{ display: 'flex', alignItems: 'center', gap: '28px' }} className="desktop-only">
+          <ul style={{ display: 'flex', listStyle: 'none', gap: '22px', margin: 0, padding: 0, alignItems: 'center' }}>
+            {navLinks.map((link) => {
+              const isActive = isHomePage && activeSection === link.id;
+              return (
+                <li key={link.id}>
+                  <a
+                    href={`/#${link.id}`}
+                    onClick={(e) => handleSectionClick(e, link.id)}
+                    style={{
+                      fontSize: '0.92rem',
+                      fontWeight: 600,
+                      color: isActive ? 'var(--accent-color)' : 'var(--text-secondary)',
+                      position: 'relative',
+                      padding: '4px 0',
+                    }}
+                  >
+                    {link.label}
+                    {isActive && (
+                      <span
+                        style={{
+                          position: 'absolute',
+                          bottom: 0,
+                          left: 0,
+                          right: 0,
+                          height: '2px',
+                          backgroundColor: 'var(--accent-color)',
+                          borderRadius: '2px',
+                        }}
+                      />
+                    )}
+                  </a>
+                </li>
+              );
+            })}
+            <li>
+              <Link
+                to="/blog"
+                style={{
+                  fontSize: '0.92rem',
+                  fontWeight: 600,
+                  color: location.pathname.startsWith('/blog') ? 'var(--accent-color)' : 'var(--text-secondary)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  position: 'relative',
+                  padding: '4px 0',
+                }}
+              >
+                <BookOpen size={15} /> Blog
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/admin"
+                style={{
+                  fontSize: '0.85rem',
+                  fontWeight: 600,
+                  color: location.pathname.startsWith('/admin') ? '#fff' : 'var(--accent-color)',
+                  backgroundColor: location.pathname.startsWith('/admin')
+                    ? 'var(--accent-color)'
+                    : 'rgba(var(--accent-h), var(--accent-s), var(--accent-l), 0.1)',
+                  border: '1px solid rgba(var(--accent-h), var(--accent-s), var(--accent-l), 0.3)',
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <ShieldCheck size={14} /> Admin
+              </Link>
+            </li>
           </ul>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px', borderLeft: '1px solid var(--border-color)', paddingLeft: '20px' }}>
             {/* Accent selection */}
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-              <button 
-                onClick={() => handleAccentChange('violet')} 
+              <button
+                onClick={() => setAccent('violet')}
                 style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: '#8b5cf6', border: accent === 'violet' ? '2px solid var(--text-primary)' : 'none', cursor: 'pointer' }}
                 title="Violet"
               />
-              <button 
-                onClick={() => handleAccentChange('teal')} 
+              <button
+                onClick={() => setAccent('teal')}
                 style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: '#14b8a6', border: accent === 'teal' ? '2px solid var(--text-primary)' : 'none', cursor: 'pointer' }}
                 title="Teal"
               />
-              <button 
-                onClick={() => handleAccentChange('emerald')} 
+              <button
+                onClick={() => setAccent('emerald')}
                 style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: '#10b981', border: accent === 'emerald' ? '2px solid var(--text-primary)' : 'none', cursor: 'pointer' }}
                 title="Emerald"
               />
@@ -126,56 +186,64 @@ const Header = ({ theme, setTheme, accent, setAccent }) => {
 
       {/* Mobile Drawer */}
       {isOpen && (
-        <div className="glass-nav" style={{ position: 'fixed', top: '70px', left: 0, right: 0, padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', borderBottom: '1px solid var(--border-color)' }}>
+        <div className="glass-nav" style={{ position: 'fixed', top: '68px', left: 0, right: 0, padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', borderBottom: '1px solid var(--border-color)' }}>
           <ul style={{ display: 'flex', flexDirection: 'column', listStyle: 'none', gap: '16px', margin: 0, padding: 0 }}>
             {navLinks.map((link) => (
               <li key={link.id}>
-                <a 
-                  href={`#${link.id}`} 
-                  onClick={() => setIsOpen(false)}
-                  style={{ 
-                    fontSize: '1.1rem', 
-                    fontWeight: 600, 
-                    color: activeSection === link.id ? 'var(--accent-color)' : 'var(--text-secondary)' 
+                <a
+                  href={`/#${link.id}`}
+                  onClick={(e) => handleSectionClick(e, link.id)}
+                  style={{
+                    fontSize: '1.05rem',
+                    fontWeight: 600,
+                    color: isHomePage && activeSection === link.id ? 'var(--accent-color)' : 'var(--text-secondary)',
                   }}
                 >
                   {link.label}
                 </a>
               </li>
             ))}
+            <li>
+              <Link
+                to="/blog"
+                onClick={() => setIsOpen(false)}
+                style={{ fontSize: '1.05rem', fontWeight: 600, color: location.pathname.startsWith('/blog') ? 'var(--accent-color)' : 'var(--text-secondary)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              >
+                <BookOpen size={16} /> Blog
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/admin"
+                onClick={() => setIsOpen(false)}
+                style={{ fontSize: '1.05rem', fontWeight: 600, color: 'var(--accent-color)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              >
+                <ShieldCheck size={16} /> Admin Panel
+              </Link>
+            </li>
           </ul>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Palette size={14} /> Color Accent:
             </span>
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <button 
-                onClick={() => handleAccentChange('violet')} 
-                style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '20px', border: '1px solid var(--border-color)', backgroundColor: accent === 'violet' ? 'var(--bg-tertiary)' : 'transparent', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.8rem' }}
-              >
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#8b5cf6' }} /> Violet
-              </button>
-              <button 
-                onClick={() => handleAccentChange('teal')} 
-                style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '20px', border: '1px solid var(--border-color)', backgroundColor: accent === 'teal' ? 'var(--bg-tertiary)' : 'transparent', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.8rem' }}
-              >
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#14b8a6' }} /> Teal
-              </button>
-              <button 
-                onClick={() => handleAccentChange('emerald')} 
-                style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '20px', border: '1px solid var(--border-color)', backgroundColor: accent === 'emerald' ? 'var(--bg-tertiary)' : 'transparent', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.8rem' }}
-              >
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#10b981' }} /> Emerald
-              </button>
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+              {['violet', 'teal', 'emerald'].map((item) => (
+                <button
+                  key={item}
+                  onClick={() => setAccent(item)}
+                  style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '20px', border: '1px solid var(--border-color)', backgroundColor: accent === item ? 'var(--bg-tertiary)' : 'transparent', color: 'var(--text-primary)', cursor: 'pointer', fontSize: '0.8rem', textTransform: 'capitalize' }}
+                >
+                  <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: item === 'violet' ? '#8b5cf6' : item === 'teal' ? '#14b8a6' : '#10b981' }} /> {item}
+                </button>
+              ))}
             </div>
           </div>
         </div>
       )}
 
-      {/* CSS overrides for responsive header layout */}
       <style>{`
-        @media (max-width: 768px) {
+        @media (max-width: 860px) {
           .desktop-only {
             display: none !important;
           }

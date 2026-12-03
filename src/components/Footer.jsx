@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowUp, Mail } from 'lucide-react';
 
 const GithubIcon = ({ size = 20, ...props }) => (
@@ -35,83 +36,68 @@ const LinkedinIcon = ({ size = 20, ...props }) => (
   </svg>
 );
 
-const Footer = () => {
+const Footer = ({ profile }) => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const githubUrl = profile?.githubUrl || 'https://github.com/arun2352000';
+  const linkedinUrl = profile?.linkedinUrl || 'https://www.linkedin.com/in/arunachalam2352000';
+  const email = profile?.email || 'arunachalam2352000@gmail.com';
+  const name = profile?.fullName || 'Arunachalam P';
+
   return (
-    <footer style={{ backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-color)', padding: '40px 24px', position: 'relative' }}>
+    <footer style={{ backgroundColor: 'var(--bg-secondary)', borderTop: '1px solid var(--border-color)', padding: '40px 24px', position: 'relative', zIndex: 10 }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '24px' }}>
-        
-        {/* Scroll to Top Arrow */}
-        <button 
-          onClick={scrollToTop} 
-          style={{ 
-            position: 'absolute', 
-            top: '-20px', 
-            left: '50%', 
-            transform: 'translateX(-50%)', 
-            width: '40px', 
-            height: '40px', 
-            borderRadius: '50%', 
-            backgroundColor: 'var(--accent-color)', 
-            border: 'none', 
-            color: '#fff', 
-            display: 'flex', 
-            alignItems: 'center', 
-            justify: 'center', 
+        <button
+          onClick={scrollToTop}
+          style={{
+            position: 'absolute',
+            top: '-20px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '40px',
+            height: '40px',
+            borderRadius: '50%',
+            backgroundColor: 'var(--accent-color)',
+            border: 'none',
+            color: '#fff',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             cursor: 'pointer',
             boxShadow: '0 4px 10px rgba(0,0,0,0.2)',
-            transition: 'transform 0.2s ease'
           }}
           className="btn-primary"
+          aria-label="Scroll to top"
         >
           <ArrowUp size={20} />
         </button>
 
         {/* Social Icons */}
         <div style={{ display: 'flex', gap: '20px', marginTop: '10px' }}>
-          <a 
-            href="https://github.com/arun2352000" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            style={{ color: 'var(--text-secondary)', hover: 'color: var(--accent-color)' }}
-            className="social-icon-link"
-          >
+          <a href={githubUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)' }} className="social-icon-link">
             <GithubIcon size={20} />
           </a>
-          <a 
-            href="http://www.linkedin.com/in/arunachalam2352000" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            style={{ color: 'var(--text-secondary)' }}
-            className="social-icon-link"
-          >
+          <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)' }} className="social-icon-link">
             <LinkedinIcon size={20} />
           </a>
-          <a 
-            href="mailto:arunachalam2352000@gmail.com" 
-            style={{ color: 'var(--text-secondary)' }}
-            className="social-icon-link"
-          >
+          <a href={`mailto:${email}`} style={{ color: 'var(--text-secondary)' }} className="social-icon-link">
             <Mail size={20} />
           </a>
         </div>
 
         {/* Mini links */}
         <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <a href="#home" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Home</a>
-          <a href="#about" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>About</a>
-          <a href="#skills" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Skills</a>
-          <a href="#projects" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Projects</a>
-          <a href="#experience" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Experience</a>
-          <a href="#contact" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Contact</a>
+          <Link to="/" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Portfolio</Link>
+          <Link to="/blog" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Blog</Link>
+          <a href="/#projects" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Projects</a>
+          <a href="/#contact" style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Contact</a>
+          <Link to="/admin" style={{ fontSize: '0.9rem', color: 'var(--accent-color)', fontWeight: 600 }}>Admin Panel</Link>
         </div>
 
-        {/* Copyright */}
         <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textAlign: 'center' }}>
-          &copy; {new Date().getFullYear()} Arunachalam. Built with React &amp; Premium Vanilla CSS. All rights reserved.
+          &copy; {new Date().getFullYear()} {name}. Powered by React &amp; Aaly Backend.
         </p>
       </div>
 
